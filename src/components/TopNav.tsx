@@ -1,6 +1,7 @@
-import { SignedIn, SignedOut, SignInButton, UserButton } from '@clerk/clerk-react';
-import { Moon, Search } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { UserButton, useAuth } from '@clerk/react';
+import { Moon, Search, Sun, User } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import { useTheme } from '../hooks/useTheme';
 
 interface TopNavProps {
   clerkEnabled: boolean;
@@ -15,6 +16,8 @@ const CENTER_LINKS = [
 ];
 
 export function TopNav({ clerkEnabled, onFocusSearch }: TopNavProps) {
+  const { isDark, toggleTheme } = useTheme();
+
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#070B14]/85 px-4 backdrop-blur-md sm:px-6">
       <div className="flex items-center gap-2 md:hidden">
@@ -58,30 +61,18 @@ export function TopNav({ clerkEnabled, onFocusSearch }: TopNavProps) {
           <Search className="h-4 w-4" />
         </button>
 
-        <span
-          title="Dark theme active"
-          aria-label="Dark theme active"
-          className="hidden h-9 w-9 items-center justify-center text-slate-500 sm:flex"
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#0F1625] text-slate-300 transition hover:border-white/20 hover:text-white"
         >
-          <Moon className="h-4 w-4" />
-        </span>
+          {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </button>
 
         {clerkEnabled ? (
-          <>
-            <SignedOut>
-              <SignInButton mode="modal">
-                <button
-                  type="button"
-                  className="rounded-full bg-[#3B82F6] px-4 py-1.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
-                >
-                  Sign In
-                </button>
-              </SignInButton>
-            </SignedOut>
-            <SignedIn>
-              <UserButton />
-            </SignedIn>
-          </>
+          <ClerkTopNavActions />
         ) : (
           <span
             title="Set VITE_CLERK_PUBLISHABLE_KEY in .env.local to enable Clerk sign in"
@@ -92,5 +83,32 @@ export function TopNav({ clerkEnabled, onFocusSearch }: TopNavProps) {
         )}
       </div>
     </header>
+  );
+}
+
+function ClerkTopNavActions() {
+  const { isSignedIn } = useAuth();
+
+  if (!isSignedIn) {
+    return (
+      <Link
+        to="/login"
+        className="rounded-full bg-[#3B82F6] px-4 py-1.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+      >
+        Sign In
+      </Link>
+    );
+  }
+
+  return (
+    <UserButton>
+      <UserButton.MenuItems>
+        <UserButton.Link
+          label="Academic Profile"
+          labelIcon={<User className="h-4 w-4" />}
+          href="/profile"
+        />
+      </UserButton.MenuItems>
+    </UserButton>
   );
 }

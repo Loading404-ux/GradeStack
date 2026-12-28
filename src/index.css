@@ -4,15 +4,26 @@
 
 @layer base {
   html {
-    background-color: #070b14;
+    background-color: #050811;
     color: #f1f5f9;
     font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  html.light {
+    background-color: #f4f7fb;
+    color: #0f172a;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #070b14;
+    background-color: #050811;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  html.light body {
+    background-color: #f4f7fb;
+    color: #0f172a;
   }
 
   code,
@@ -22,28 +33,170 @@
   }
 }
 
-.hero-glow {
-  background:
-    radial-gradient(ellipse 70% 80% at 50% 0%, rgba(59, 130, 246, 0.2), transparent 65%),
-    radial-gradient(ellipse 40% 60% at 85% 40%, rgba(37, 99, 235, 0.12), transparent 70%),
-    linear-gradient(180deg, #0b1222 0%, #090e1a 100%);
+/* Subtle ambient dot grid */
+.ambient-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-/* Subtle dark scrollbars */
+html.light .ambient-grid {
+  background-image: radial-gradient(rgba(59, 130, 246, 0.16) 1px, transparent 1px);
+}
+
+/* Slow drifting aurora animations */
+@keyframes auroraFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(48px, 32px, 0) scale(1.1);
+  }
+}
+
+@keyframes auroraFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-44px, 40px, 0) scale(1.08);
+  }
+}
+
+@keyframes auroraFloatC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, -36px, 0) scale(1.12);
+  }
+}
+
+.ambient-orb-1 {
+  animation: auroraFloatA 18s ease-in-out infinite;
+}
+
+.ambient-orb-2 {
+  animation: auroraFloatB 22s ease-in-out infinite;
+}
+
+.ambient-orb-3 {
+  animation: auroraFloatC 26s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb-1,
+  .ambient-orb-2,
+  .ambient-orb-3 {
+    animation: none;
+  }
+}
+
+.hero-glow {
+  background:
+    radial-gradient(ellipse 75% 85% at 50% 0%, rgba(59, 130, 246, 0.24), transparent 65%),
+    radial-gradient(ellipse 45% 65% at 85% 40%, rgba(99, 102, 241, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(11, 18, 34, 0.92) 0%, rgba(9, 14, 26, 0.9) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px -24px rgba(37, 99, 235, 0.35);
+}
+
+/* Soft glass glow on elevated dark cards */
+.bg-\[\#0D1321\] {
+  background-color: rgba(13, 19, 33, 0.78);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Light theme surface & text overrides */
+html.light .hero-glow {
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 0%, rgba(59, 130, 246, 0.16), transparent 65%),
+    linear-gradient(180deg, rgba(239, 246, 255, 0.96) 0%, rgba(255, 255, 255, 0.94) 100%);
+  box-shadow: 0 18px 40px -24px rgba(37, 99, 235, 0.22);
+}
+
+html.light .bg-\[\#050811\],
+html.light .bg-\[\#070B14\],
+html.light .bg-\[\#070B14\]\/85,
+html.light .bg-\[\#070B14\]\/90,
+html.light .bg-\[\#0B0F19\] {
+  background-color: #f4f7fb !important;
+}
+
+html.light .ambient-orb-1,
+html.light .ambient-orb-2,
+html.light .ambient-orb-3 {
+  opacity: 0.45;
+}
+
+html.light .bg-\[\#0D1321\],
+html.light .bg-\[\#0D1321\]\/85,
+html.light .bg-\[\#0F1625\],
+html.light .bg-\[\#111827\],
+html.light .bg-\[\#090E1A\],
+html.light .bg-\[\#151D2F\] {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 8px 24px -18px rgba(15, 23, 42, 0.18);
+}
+
+html.light .text-white,
+html.light .text-slate-100 {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+html.light .bg-\[\#3B82F6\] .text-white,
+html.light button.bg-\[\#3B82F6\],
+html.light a.bg-\[\#3B82F6\] {
+  color: #ffffff !important;
+}
+
+html.light .border-white\/10,
+html.light .border-white\/15,
+html.light .border-white\/\[0\.08\],
+html.light .border-white\/\[0\.06\] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light .divide-white\/\[0\.06\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070b14;
+  background: #050811;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 9999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+html.light ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.18);
 }

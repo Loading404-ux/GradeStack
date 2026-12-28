@@ -135,7 +135,7 @@ returns table (
 language sql
 stable
 security definer
-set search_path = ''
+set search_path = public, extensions
 as $$
   select
     dc.id,

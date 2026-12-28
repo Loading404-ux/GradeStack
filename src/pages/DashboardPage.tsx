@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
@@ -10,8 +10,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { FolderAccordion } from '../components/FolderAccordion';
 import { HeroConstellation } from '../components/HeroConstellation';
 import { ProgressPanel } from '../components/ProgressPanel';
+import { useSupabase } from '../hooks/useSupabase';
 import { MOCK_DEADLINE, MOCK_FOLDERS, buildMockStreakDays } from '../lib/mockData';
-import type { Difficulty, FolderCategory } from '../types';
+import { fetchDashboardData } from '../lib/supabaseQueries';
+import type { Difficulty, FolderCategory, FolderGroup, StreakDay } from '../types';
 
 interface DashboardPageProps {
   defaultCategory?: 'ALL' | FolderCategory;
@@ -32,12 +34,36 @@ export function DashboardPage({
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState<'ALL' | Difficulty>('ALL');
   const [category, setCategory] = useState<'ALL' | FolderCategory>(defaultCategory);
+  const [folders, setFolders] = useState<FolderGroup[]>(MOCK_FOLDERS);
+  const [streakDays, setStreakDays] = useState<StreakDay[]>(() => buildMockStreakDays());
+  const { supabase, isReady } = useSupabase();
 
-  const streakDays = useMemo(() => buildMockStreakDays(), []);
+  useEffect(() => {
+    if (!isReady || !supabase) return;
+    let active = true;
+
+    fetchDashboardData(supabase)
+      .then((result) => {
+        if (!active) return;
+        if (result.folders.length > 0) {
+          setFolders(result.folders);
+        }
+        if (result.streakDays.length > 0) {
+          setStreakDays(result.streakDays);
+        }
+      })
+      .catch(() => {
+        // Keep preview data until migrations and seed rows are applied in Supabase
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [supabase, isReady]);
 
   const filteredFolders = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return MOCK_FOLDERS.filter((f) => category === 'ALL' || f.category === category)
+    return folders.filter((f) => category === 'ALL' || f.category === category)
       .map((folder) => ({
         ...folder,
         problems: folder.problems.filter((p) => {
@@ -50,9 +76,9 @@ export function DashboardPage({
         }),
       }))
       .filter((folder) => folder.problems.length > 0);
-  }, [search, difficulty, category]);
+  }, [folders, search, difficulty, category]);
 
-  const allProblems = useMemo(() => MOCK_FOLDERS.flatMap((f) => f.problems), []);
+  const allProblems = useMemo(() => folders.flatMap((f) => f.problems), [folders]);
   const visibleCount = filteredFolders.reduce((acc, f) => acc + f.problems.length, 0);
 
   const handleShuffle = () => {
@@ -205,7 +231,7 @@ export function DashboardPage({
 
       {/* Right Sticky Progress & Streak Panel */}
       <ProgressPanel
-        folders={MOCK_FOLDERS}
+        folders={folders}
         streakDays={streakDays}
         deadline={MOCK_DEADLINE}
       />

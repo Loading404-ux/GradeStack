@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react';
+import { useAuth } from '@clerk/react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { AmbientBackground } from './components/AmbientBackground';
 import { Sidebar } from './components/Sidebar';
 import { TopNav } from './components/TopNav';
 import { DashboardPage } from './pages/DashboardPage';
 import { AnalyzerPage } from './pages/AnalyzerPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 
 interface AppProps {
@@ -26,8 +30,14 @@ function AppShell({ clerkEnabled }: AppProps) {
     searchInputRef.current?.focus();
   };
 
-  return (
-    <div className="flex min-h-screen bg-[#070B14] text-slate-100">
+  if (location.pathname === '/login') {
+    return <LoginPage clerkEnabled={clerkEnabled} />;
+  }
+
+  const shell = (
+    <div className="relative flex min-h-screen bg-[#050811] text-slate-100">
+      <AmbientBackground />
+      <div className="relative z-10 flex min-h-screen w-full">
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={() => setSidebarCollapsed((prev) => !prev)}
@@ -68,6 +78,7 @@ function AppShell({ clerkEnabled }: AppProps) {
             }
           />
           <Route path="/analyzer" element={<AnalyzerPage />} />
+          <Route path="/profile" element={<ProfilePage clerkEnabled={clerkEnabled} />} />
           <Route
             path="/alarms"
             element={
@@ -90,8 +101,33 @@ function AppShell({ clerkEnabled }: AppProps) {
           />
         </Routes>
       </div>
+      </div>
     </div>
   );
+
+  if (!clerkEnabled) {
+    return shell;
+  }
+
+  return <ClerkAuthGate>{shell}</ClerkAuthGate>;
+}
+
+function ClerkAuthGate({ children }: { children: React.ReactNode }) {
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (!isLoaded) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#070B14] text-sm text-slate-400">
+        Loading GreatStack...
+      </main>
+    );
+  }
+
+  if (!isSignedIn) {
+    return <LoginPage clerkEnabled />;
+  }
+
+  return <>{children}</>;
 }
 
 export function App({ clerkEnabled = false }: AppProps) {

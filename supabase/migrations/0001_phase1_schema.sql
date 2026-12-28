@@ -50,6 +50,23 @@ as $$
   select nullif(auth.jwt() ->> 'sub', '');
 $$;
 
+-- Tables
+create table if not exists public.user_profiles (
+  clerk_user_id text primary key,
+  email text not null unique,
+  display_name text not null,
+  role public.user_role not null default 'STUDENT',
+  college_domain text,
+  batch_year integer,
+  manual_academic_year integer check (manual_academic_year between 1 and 4),
+  semester integer check (semester between 1 and 8),
+  branch text,
+  timezone text not null default 'Asia/Kolkata',
+  avatar_url text check (avatar_url is null or avatar_url ~* '^https://'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create or replace function public.is_faculty()
 returns boolean
 language sql
@@ -67,23 +84,6 @@ $$;
 
 revoke execute on function public.is_faculty() from public, anon;
 grant execute on function public.is_faculty() to authenticated;
-
--- Tables
-create table if not exists public.user_profiles (
-  clerk_user_id text primary key,
-  email text not null unique,
-  display_name text not null,
-  role public.user_role not null default 'STUDENT',
-  college_domain text,
-  batch_year integer,
-  manual_academic_year integer check (manual_academic_year between 1 and 4),
-  semester integer check (semester between 1 and 8),
-  branch text,
-  timezone text not null default 'Asia/Kolkata',
-  avatar_url text check (avatar_url is null or avatar_url ~* '^https://'),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
 
 create table if not exists public.folders (
   id uuid primary key default gen_random_uuid(),
