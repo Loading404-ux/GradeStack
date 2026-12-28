@@ -20,6 +20,8 @@ import {
 } from '../lib/academicYear';
 import { useSupabase } from '../hooks/useSupabase';
 import { MOCK_FOLDERS, buildMockStreakDays } from '../lib/mockData';
+import { fetchDashboardData } from '../lib/supabaseQueries';
+import type { FolderGroup, StreakDay } from '../types';
 
 interface ProfilePageProps {
   clerkEnabled: boolean;
@@ -79,6 +81,8 @@ function ProfileContent({
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState(2026);
+  const [folders, setFolders] = useState<FolderGroup[]>(MOCK_FOLDERS);
+  const [streakDays, setStreakDays] = useState<StreakDay[]>(() => buildMockStreakDays());
   const { supabase, isReady, clerkUserId } = useSupabase();
 
   useEffect(() => {
@@ -99,14 +103,23 @@ function ProfileContent({
         if (data.timezone) setTimezone(data.timezone);
       });
 
+    fetchDashboardData(supabase)
+      .then((result) => {
+        if (!active) return;
+        if (result.folders.length > 0) setFolders(result.folders);
+        if (result.streakDays.length > 0) setStreakDays(result.streakDays);
+      })
+      .catch(() => {
+        // Keep preview fallback if tables are empty
+      });
+
     return () => {
       active = false;
     };
   }, [supabase, isReady, clerkUserId]);
 
-  const allProblems = useMemo(() => MOCK_FOLDERS.flatMap((f) => f.problems), []);
+  const allProblems = useMemo(() => folders.flatMap((f) => f.problems), [folders]);
   const solvedCount = allProblems.filter((p) => p.status === 'SOLVED').length;
-  const streakDays = useMemo(() => buildMockStreakDays(), []);
   const activeStreak = useMemo(() => {
     let count = 0;
     for (let i = streakDays.length - 1; i >= 0; i -= 1) {
@@ -382,7 +395,7 @@ function ProfileContent({
               </Link>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              {MOCK_FOLDERS.map((folder) => {
+              {folders.map((folder) => {
                 const done = folder.problems.filter((p) => p.status === 'SOLVED').length;
                 const isDsa = folder.category === 'DSA';
                 return (

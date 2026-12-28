@@ -1,6 +1,6 @@
 import { UserButton, useAuth } from '@clerk/react';
 import { Moon, Search, Sun, User } from 'lucide-react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 
 interface TopNavProps {
@@ -88,6 +88,7 @@ export function TopNav({ clerkEnabled, onFocusSearch }: TopNavProps) {
 
 function ClerkTopNavActions() {
   const { isSignedIn } = useAuth();
+  const navigate = useNavigate();
 
   if (!isSignedIn) {
     return (
@@ -103,10 +104,10 @@ function ClerkTopNavActions() {
   return (
     <UserButton>
       <UserButton.MenuItems>
-        <UserButton.Link
+        <UserButton.Action
           label="Academic Profile"
           labelIcon={<User className="h-4 w-4" />}
-          href="/profile"
+          onClick={() => navigate('/profile')}
         />
       </UserButton.MenuItems>
     </UserButton>

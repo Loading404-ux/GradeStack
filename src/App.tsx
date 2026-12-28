@@ -100,6 +100,10 @@ function AppShell({ clerkEnabled }: AppProps) {
               />
             }
           />
+          <Route
+            path="*"
+            element={<DashboardPage key="fallback" searchInputRef={searchInputRef} />}
+          />
         </Routes>
       </div>
       </div>

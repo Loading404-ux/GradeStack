@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
+  User,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
@@ -26,6 +27,7 @@ const SHEET_ITEMS = [
 const EXTRA_ITEMS = [
   { to: '/analyzer', label: 'Answer Sheet Analyzer', icon: FileCheck2 },
   { to: '/alarms', label: 'Classroom Alarms', icon: BellRing },
+  { to: '/profile', label: 'Profile', icon: User },
 ];
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
