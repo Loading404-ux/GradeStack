@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Amplify Gen 2 generated outputs & sandbox secrets
+amplify_outputs.json
+amplifyconfiguration.json
+.amplify/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
