@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
-import { useAuth } from '@clerk/react';
+import { useEffect, useRef, useState } from 'react';
+import { useAuth, useUser } from '@clerk/react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AmbientBackground } from './components/AmbientBackground';
 import { Sidebar } from './components/Sidebar';
 import { TopNav } from './components/TopNav';
+import { useSupabase } from './hooks/useSupabase';
 import { DashboardPage } from './pages/DashboardPage';
 import { AnalyzerPage } from './pages/AnalyzerPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -114,6 +115,23 @@ function AppShell({ clerkEnabled }: AppProps) {
 
 function ClerkAuthGate({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn } = useAuth();
+  const { user } = useUser();
+  const { supabase, isReady } = useSupabase();
+
+  useEffect(() => {
+    if (!isReady || !supabase || !user) return;
+    const email = user.primaryEmailAddress?.emailAddress;
+    if (!email) return;
+
+    const displayName =
+      user.fullName || user.username || email.split('@')[0] || 'Student';
+
+    void supabase.rpc('ensure_user_profile', {
+      p_email: email,
+      p_display_name: displayName,
+      p_avatar_url: user.imageUrl ?? null,
+    });
+  }, [isReady, supabase, user]);
 
   if (!isLoaded) {
     return (

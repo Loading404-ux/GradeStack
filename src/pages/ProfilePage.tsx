@@ -131,7 +131,7 @@ function ProfileContent({
 
     setSaving(true);
     try {
-      const { error } = await supabase
+      const { data: updated, error } = await supabase
         .from('user_profiles')
         .update({
           display_name: displayName.trim(),
@@ -141,10 +141,19 @@ function ProfileContent({
           timezone,
           updated_at: new Date().toISOString(),
         })
-        .eq('clerk_user_id', clerkUserId);
+        .eq('clerk_user_id', clerkUserId)
+        .select('clerk_user_id')
+        .maybeSingle();
 
       if (error) {
         setSaveError(error.message);
+        return;
+      }
+
+      if (!updated) {
+        setSaveError(
+          `No matching row updated for ${clerkUserId}. Make sure your row exists in user_profiles and Clerk is enabled under Supabase Authentication → Third-Party Auth.`,
+        );
         return;
       }
 
