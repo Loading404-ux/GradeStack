@@ -126,11 +126,17 @@ function ClerkAuthGate({ children }: { children: React.ReactNode }) {
     const displayName =
       user.fullName || user.username || email.split('@')[0] || 'Student';
 
-    void supabase.rpc('ensure_user_profile', {
-      p_email: email,
-      p_display_name: displayName,
-      p_avatar_url: user.imageUrl ?? null,
-    });
+    supabase
+      .rpc('ensure_user_profile', {
+        p_email: email,
+        p_display_name: displayName,
+        p_avatar_url: user.imageUrl ?? null,
+      })
+      .then(({ error }) => {
+        if (error) {
+          console.error('[GreatStack] ensure_user_profile failed:', error.message, error);
+        }
+      });
   }, [isReady, supabase, user]);
 
   if (!isLoaded) {
